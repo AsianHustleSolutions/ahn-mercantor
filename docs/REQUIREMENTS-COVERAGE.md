@@ -61,7 +61,7 @@ be approved again.
 
 ## Project stages ✅
 
-All eighteen, in `packages/core/src/stages.ts`, each with its owning team and target duration.
+All nineteen, in `packages/core/src/stages.ts`, each with its owning team and target duration.
 Shown as a stage rail on the project overview and as a phase board on `/projects?view=board`.
 
 ## Access & credentials checklist ✅

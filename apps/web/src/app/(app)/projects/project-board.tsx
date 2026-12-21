@@ -16,7 +16,7 @@ const PHASES: StagePhase[] = ['ONBOARDING', 'BUILD', 'REVIEW', 'LAUNCH'];
 
 /**
  * Board view: one column per phase, cards inside grouped by stage. Phase rather
- * than stage keeps the board readable - seventeen columns is a spreadsheet, not
+ * than stage keeps the board readable - eighteen columns is a spreadsheet, not
  * a board.
  */
 export function ProjectBoard({

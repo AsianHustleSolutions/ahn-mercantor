@@ -40,6 +40,7 @@ export const DEFAULT_CLICKUP_STATUS_MAP: Record<ProjectStage, string> = {
   SHOPLINE_REVIEW: 'review',
   READY_FOR_DEPLOYMENT: 'ready to launch',
   DEPLOYED_LIVE: 'launched',
+  UNDER_MAINTENANCE: 'launched',
   COMPLETED: 'complete',
   ON_HOLD_BLOCKED: 'blocked',
 };
@@ -54,7 +55,7 @@ export function clickUpStatusFor(
 /**
  * The precise alternative to the map above, for a project that opted into
  * two-way status sync (`Project.clickUpTrackedStages`). A genuine *subset* of
- * stages, not the full 17-stage machine, chosen deliberately so each tracked
+ * stages, not the full stage machine, chosen deliberately so each tracked
  * stage's own label - already unique across every stage that exists - can be
  * the exact ClickUp status name, with no many-to-one collision to disambiguate.
  * Two-way sync only ever applies within that tracked set; a stage the project

@@ -1,7 +1,7 @@
 import { PROJECT_STAGES, type ProjectStage, type Team } from './enums';
 
 /**
- * The eighteen stages, with the two facts the product keeps asking of them:
+ * The nineteen stages, with the two facts the product keeps asking of them:
  * who we are waiting on while a project sits here, and how long that is
  * supposed to take. Both drive the SLA maths and the "who owns the delay"
  * answer, so they live in one table rather than being restated per screen.
@@ -228,9 +228,21 @@ export const STAGES: Record<ProjectStage, StageDescriptor> = {
     isTerminal: false,
     isPaused: false,
   },
+  UNDER_MAINTENANCE: {
+    stage: 'UNDER_MAINTENANCE',
+    order: 17,
+    label: 'Under Maintenance Phase',
+    shortLabel: 'Maintenance',
+    phase: 'LAUNCH',
+    ownerTeam: 'AHN',
+    targetDays: null,
+    description: 'Store is live and AHN is maintaining it. Open-ended, so no target duration.',
+    isTerminal: false,
+    isPaused: false,
+  },
   COMPLETED: {
     stage: 'COMPLETED',
-    order: 17,
+    order: 18,
     label: 'Completed',
     shortLabel: 'Completed',
     phase: 'LAUNCH',
@@ -286,7 +298,8 @@ export interface TransitionCheck {
  * migrations loop back to design and development constantly - but strict about
  * the three transitions that mean something contractual:
  *
- *   - `COMPLETED` is only reachable from `DEPLOYED_LIVE`
+ *   - `COMPLETED` is only reachable from `DEPLOYED_LIVE` or `UNDER_MAINTENANCE`
+ *   - `UNDER_MAINTENANCE` is only reachable from `DEPLOYED_LIVE`
  *   - `DEPLOYED_LIVE` is only reachable from `READY_FOR_DEPLOYMENT`
  *   - nothing leaves `COMPLETED`
  *
@@ -314,11 +327,18 @@ export function checkTransition(from: ProjectStage, to: ProjectStage): Transitio
   if (from === 'ON_HOLD_BLOCKED') {
     return { allowed: true, requiresReason: false };
   }
-  if (to === 'COMPLETED' && from !== 'DEPLOYED_LIVE') {
+  if (to === 'COMPLETED' && from !== 'DEPLOYED_LIVE' && from !== 'UNDER_MAINTENANCE') {
     return {
       allowed: false,
       requiresReason: false,
       reason: 'Only a live store can be marked completed.',
+    };
+  }
+  if (to === 'UNDER_MAINTENANCE' && from !== 'DEPLOYED_LIVE') {
+    return {
+      allowed: false,
+      requiresReason: false,
+      reason: 'Only a live store can go under maintenance - move to Deployed / Live first.',
     };
   }
   if (to === 'DEPLOYED_LIVE' && from !== 'READY_FOR_DEPLOYMENT') {

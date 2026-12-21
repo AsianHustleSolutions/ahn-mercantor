@@ -289,7 +289,7 @@ async function slaSweep(): Promise<void> {
   const today = now.toISOString().slice(0, 10);
 
   const projects = await db.project.findMany({
-    where: { deletedAt: null, stage: { notIn: ['COMPLETED', 'DEPLOYED_LIVE'] } },
+    where: { deletedAt: null, stage: { notIn: ['COMPLETED', 'DEPLOYED_LIVE', 'UNDER_MAINTENANCE'] } },
     select: {
       id: true,
       code: true,

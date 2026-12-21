@@ -113,7 +113,7 @@ that quietly aged past its target overnight goes amber on its own.
 
 ### 3.3 The stage machine — `packages/core/src/stages.ts`
 
-Eighteen stages, each carrying the two facts the product keeps asking of them: who we are waiting
+Nineteen stages, each carrying the two facts the product keeps asking of them: who we are waiting
 on, and how long it is supposed to take. Transitions are permissive forwards and backwards —
 real migrations loop back to design constantly — but strict about the three that mean something
 contractual:

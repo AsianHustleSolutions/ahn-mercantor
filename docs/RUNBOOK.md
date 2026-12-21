@@ -474,7 +474,7 @@ status strings map to exactly one stage.
 old one: a project picks a genuine _subset_ of stages to track
 (`Project.clickUpTrackedStages`, chosen at creation in `/projects/new`'s "ClickUp status sync"
 section). Each tracked stage's own label - e.g. "Introduction", "Merchant Design Review" - already
-unique across all 18 stages - becomes the exact ClickUp status name expected on the linked list
+unique across all 19 stages - becomes the exact ClickUp status name expected on the linked list
 (`clickUpStatusForTrackedStage` / `stageForClickUpStatus` in `clickup.ts`, unit-tested in
 `clickup-status-sync.test.ts`). A stage outside the tracked set is invisible to both directions -
 `fanOut` skips pushing it, and an incoming webhook for an untracked status name is reported back as
