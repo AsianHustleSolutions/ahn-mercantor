@@ -25,7 +25,7 @@ export interface StageRailProps {
 const PHASE_ORDER: StagePhase[] = ['ONBOARDING', 'BUILD', 'REVIEW', 'LAUNCH'];
 
 /**
- * The stage rail. Seventeen steps is too many for a classic stepper, so the
+ * The stage rail. Eighteen steps is too many for a classic stepper, so the
  * rail groups them by phase, keeps every step addressable, and puts the dwell
  * time under the ones that have one. Re-work shows up as a visited step that
  * sits behind the current one.

@@ -278,7 +278,7 @@ function buildWhere(principal: Principal, filters: ProjectFilters): Prisma.Proje
 
   const now = clock.now();
   if (filters.launch === 'overdue') {
-    and.push({ targetLaunchDate: { lt: now }, stage: { notIn: ['COMPLETED', 'DEPLOYED_LIVE'] } });
+    and.push({ targetLaunchDate: { lt: now }, stage: { notIn: ['COMPLETED', 'DEPLOYED_LIVE', 'UNDER_MAINTENANCE'] } });
   } else if (filters.launch === 'soon') {
     and.push({
       targetLaunchDate: { gte: now, lte: new Date(now.getTime() + 14 * 86_400_000) },

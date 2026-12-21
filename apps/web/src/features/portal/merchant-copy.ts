@@ -61,6 +61,7 @@ export const MERCHANT_MILESTONES: readonly MerchantMilestone[] = [
       'SHOPLINE_REVIEW',
       'READY_FOR_DEPLOYMENT',
       'DEPLOYED_LIVE',
+      'UNDER_MAINTENANCE',
       'COMPLETED',
     ],
   },

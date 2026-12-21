@@ -27,7 +27,7 @@ export interface PortalHeroProps {
  */
 export function PortalHero(props: PortalHeroProps) {
   const onImage = props.image !== null;
-  // Five milestones in the merchant's words, not the team's 17 stages.
+  // Five milestones in the merchant's words, not the team's 19 stages.
   const milestones = merchantMilestones(props.stage, props.visitedStages);
   const soft = onImage ? 'text-white/80' : 'text-muted';
   const strong = onImage ? 'text-white' : 'text-ink';

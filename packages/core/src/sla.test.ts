@@ -197,6 +197,14 @@ describe('checkTransition', () => {
     expect(checkTransition('READY_FOR_DEPLOYMENT', 'DEPLOYED_LIVE').allowed).toBe(true);
   });
 
+  it('only puts a live store under maintenance, and can complete it from there', () => {
+    expect(checkTransition('DEVELOPMENT', 'UNDER_MAINTENANCE').allowed).toBe(false);
+    expect(checkTransition('DEPLOYED_LIVE', 'UNDER_MAINTENANCE').allowed).toBe(true);
+    expect(checkTransition('UNDER_MAINTENANCE', 'COMPLETED').allowed).toBe(true);
+    expect(nextLinearStage('DEPLOYED_LIVE')).toBe('UNDER_MAINTENANCE');
+    expect(nextLinearStage('UNDER_MAINTENANCE')).toBe('COMPLETED');
+  });
+
   it('refuses to reopen a completed project', () => {
     expect(checkTransition('COMPLETED', 'DEVELOPMENT').allowed).toBe(false);
   });
