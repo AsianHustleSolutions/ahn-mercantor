@@ -92,7 +92,9 @@ export function merchantMilestones(
     milestone.stages.includes(reachedStage ?? 'INTRODUCTION'),
   );
   const index = Math.max(0, foundIndex);
-  const completed = stage === 'COMPLETED';
+  // A store under maintenance has finished every milestone; maintenance is
+  // what comes after them, not one of them.
+  const completed = stage === 'COMPLETED' || stage === 'UNDER_MAINTENANCE';
   return {
     index,
     current: MERCHANT_MILESTONES[index]!,

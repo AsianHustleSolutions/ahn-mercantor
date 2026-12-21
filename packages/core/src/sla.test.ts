@@ -201,12 +201,25 @@ describe('checkTransition', () => {
     expect(checkTransition('DEVELOPMENT', 'UNDER_MAINTENANCE').allowed).toBe(false);
     expect(checkTransition('DEPLOYED_LIVE', 'UNDER_MAINTENANCE').allowed).toBe(true);
     expect(checkTransition('UNDER_MAINTENANCE', 'COMPLETED').allowed).toBe(true);
+    expect(checkTransition('UNDER_MAINTENANCE', 'DEVELOPMENT')).toMatchObject({
+      allowed: true,
+      requiresReason: true,
+    });
     expect(nextLinearStage('DEPLOYED_LIVE')).toBe('UNDER_MAINTENANCE');
     expect(nextLinearStage('UNDER_MAINTENANCE')).toBe('COMPLETED');
   });
 
   it('refuses to reopen a completed project', () => {
     expect(checkTransition('COMPLETED', 'DEVELOPMENT').allowed).toBe(false);
+    expect(checkTransition('COMPLETED', 'DEPLOYED_LIVE').allowed).toBe(false);
+    expect(checkTransition('COMPLETED', 'ON_HOLD_BLOCKED').allowed).toBe(false);
+  });
+
+  it('lets a completed store take up maintenance without a reason', () => {
+    expect(checkTransition('COMPLETED', 'UNDER_MAINTENANCE')).toMatchObject({
+      allowed: true,
+      requiresReason: false,
+    });
   });
 
   it('demands a reason for going backwards and for going on hold', () => {
@@ -266,5 +279,26 @@ describe('assessHealth', () => {
       overdueInvoice: false,
     });
     expect(verdict.health).toBe('ON_TRACK');
+  });
+
+  it('is on track under maintenance however late, old or quiet the project is', () => {
+    const late = computeProjectTime({
+      startedAt: START,
+      targetLaunchDate: day(10),
+      completedAt: day(200),
+      stageSegments: [{ stage: 'UNDER_MAINTENANCE', enteredAt: day(200), exitedAt: null }],
+      lastActivityAt: day(200),
+      now: day(400),
+    });
+    expect(late.daysOverTarget).toBeGreaterThan(0);
+    const verdict = assessHealth({
+      stage: 'UNDER_MAINTENANCE',
+      time: late,
+      openBlockerCount: 0,
+      openIssues: [],
+      overdueInvoice: false,
+    });
+    expect(verdict.health).toBe('ON_TRACK');
+    expect(detectOpenBreaches(late).length).toBeGreaterThan(0); // why callers must skip it
   });
 });

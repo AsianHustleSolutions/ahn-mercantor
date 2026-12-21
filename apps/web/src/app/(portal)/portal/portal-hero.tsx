@@ -29,6 +29,9 @@ export function PortalHero(props: PortalHeroProps) {
   const onImage = props.image !== null;
   // Five milestones in the merchant's words, not the team's 19 stages.
   const milestones = merchantMilestones(props.stage, props.visitedStages);
+  // "Under maintenance" reads as "the site is down" to a merchant, so the
+  // portal shows a maintained store as live and looked after instead.
+  const maintained = props.stage === 'UNDER_MAINTENANCE';
   const soft = onImage ? 'text-white/80' : 'text-muted';
   const strong = onImage ? 'text-white' : 'text-ink';
 
@@ -93,7 +96,7 @@ export function PortalHero(props: PortalHeroProps) {
                 tone={
                   props.stage === 'ON_HOLD_BLOCKED'
                     ? 'warning'
-                    : props.stage === 'COMPLETED'
+                    : props.stage === 'COMPLETED' || maintained
                       ? 'success'
                       : 'accent'
                 }
@@ -103,7 +106,9 @@ export function PortalHero(props: PortalHeroProps) {
                   ? 'Paused'
                   : props.stage === 'COMPLETED'
                     ? 'All done'
-                    : milestones.current.label}
+                    : maintained
+                      ? 'Live · ongoing care'
+                      : milestones.current.label}
               </Badge>
               {props.currentPlatform && (
                 <span className={cn('text-[13px] font-medium', soft)}>
@@ -153,15 +158,17 @@ export function PortalHero(props: PortalHeroProps) {
           <div className="min-w-0">
             <p className={cn('mb-2 text-[13px]', soft)}>
               <span className={cn('font-semibold', strong)}>
-                {props.stage === 'COMPLETED'
+                {props.stage === 'COMPLETED' || maintained
                   ? 'All done'
                   : `Step ${milestones.index + 1} of ${milestones.steps.length}`}
               </span>
-              {props.stage !== 'COMPLETED' && <> · {milestones.current.label}</>}
+              {props.stage !== 'COMPLETED' && !maintained && <> · {milestones.current.label}</>}
               <span className="max-sm:hidden">
                 {props.stage === 'ON_HOLD_BLOCKED'
                   ? ' - paused for now; your team will explain in Conversation.'
-                  : ` - ${milestones.current.description}`}
+                  : maintained
+                    ? " - your store is live and we're looking after it."
+                    : ` - ${milestones.current.description}`}
               </span>
             </p>
             <StageProgress
