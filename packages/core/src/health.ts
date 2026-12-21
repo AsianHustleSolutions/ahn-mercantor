@@ -30,6 +30,11 @@ export function assessHealth(input: HealthInput): HealthVerdict {
   if (input.stage === 'COMPLETED') {
     return { health: 'ON_TRACK', reasons: ['Project completed.'] };
   }
+  // The store is live and being maintained: delivery age, launch date and
+  // quiet weeks no longer say anything about how the project is going.
+  if (input.stage === 'UNDER_MAINTENANCE') {
+    return { health: 'ON_TRACK', reasons: ['Store is live and under maintenance.'] };
+  }
 
   const launchBlockers = input.openIssues.filter(
     (issue) => issue.severity === 'LAUNCH_BLOCKER' && OPEN_ISSUE_STATUSES.includes(issue.status),

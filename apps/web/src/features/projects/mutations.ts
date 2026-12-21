@@ -5,6 +5,7 @@ import {
   checkTransition,
   clock,
   detectOpenBreaches,
+  isSlaExempt,
   NotFoundError,
   STAGES,
   ValidationError,
@@ -135,11 +136,11 @@ export async function recomputeHealth(tx: DbTransaction, projectId: string): Pro
     data: { health: snapshot.health.health, currentBlockerId: current?.id ?? null },
   });
 
-  // Skipped once COMPLETED, the same as the worker's sweep (`stage: { not:
-  // 'COMPLETED' }`) - otherwise a project that finished late would have
-  // `moveStage` close its launch breach and this reopen it in the same
-  // transaction, since a completed project is still, correctly, over target.
-  if (project.stage === 'COMPLETED') return;
+  // Skipped once the delivery clock is over (COMPLETED or UNDER_MAINTENANCE),
+  // the same as the worker's sweep - otherwise a project that launched late
+  // would have `moveStage` close its launch breach and this reopen it in the
+  // same transaction, since such a project is still, correctly, over target.
+  if (isSlaExempt(project.stage)) return;
 
   const detected = detectOpenBreaches(snapshot.time);
   const existingBreaches = await tx.slaBreach.findMany({
@@ -223,7 +224,7 @@ export async function moveStage(
     });
   }
 
-  if (input.to === 'COMPLETED') {
+  if (isSlaExempt(input.to)) {
     await tx.slaBreach.updateMany({
       where: { projectId: input.projectId, kind: 'LAUNCH_OVERRUN', resolvedAt: null },
       data: { resolvedAt: now },
@@ -241,12 +242,22 @@ export async function moveStage(
     },
   });
 
+  // A project that comes back to COMPLETED from maintenance keeps the date it
+  // was first completed: that is when delivery ended, and analytics reads it.
+  const completedBefore =
+    input.to === 'COMPLETED'
+      ? await tx.project.findUnique({
+          where: { id: input.projectId },
+          select: { completedAt: true },
+        })
+      : null;
+
   await tx.project.update({
     where: { id: input.projectId },
     data: {
       stage: input.to,
       lastActivityAt: now,
-      completedAt: input.to === 'COMPLETED' ? now : undefined,
+      completedAt: input.to === 'COMPLETED' ? (completedBefore?.completedAt ?? now) : undefined,
       actualLaunchDate: input.to === 'DEPLOYED_LIVE' ? now : undefined,
     },
   });

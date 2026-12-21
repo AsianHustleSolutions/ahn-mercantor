@@ -279,6 +279,18 @@ export function stageLabel(stage: ProjectStage): string {
   return STAGES[stage].label;
 }
 
+/**
+ * Stages where the store has launched and the delivery clock is over: SLA
+ * breaches are neither opened nor kept open, and health is not judged on
+ * age, schedule or activity. A maintained store can sit in
+ * `UNDER_MAINTENANCE` for months; that is the arrangement, not a delay.
+ */
+export const SLA_EXEMPT_STAGES: readonly ProjectStage[] = ['UNDER_MAINTENANCE', 'COMPLETED'];
+
+export function isSlaExempt(stage: ProjectStage): boolean {
+  return SLA_EXEMPT_STAGES.includes(stage);
+}
+
 /** 0..1 progress along the linear track. `ON_HOLD_BLOCKED` reports 0. */
 export function stageProgress(stage: ProjectStage): number {
   const order = STAGES[stage].order;
@@ -299,9 +311,10 @@ export interface TransitionCheck {
  * the three transitions that mean something contractual:
  *
  *   - `COMPLETED` is only reachable from `DEPLOYED_LIVE` or `UNDER_MAINTENANCE`
- *   - `UNDER_MAINTENANCE` is only reachable from `DEPLOYED_LIVE`
+ *   - `UNDER_MAINTENANCE` is only reachable from `DEPLOYED_LIVE` or `COMPLETED`
  *   - `DEPLOYED_LIVE` is only reachable from `READY_FOR_DEPLOYMENT`
- *   - nothing leaves `COMPLETED`
+ *   - `COMPLETED` can only move on to `UNDER_MAINTENANCE`, when a finished
+ *     store takes up a maintenance arrangement
  *
  * Anything moving backwards demands a written reason, because that is the
  * event the portfolio dashboard is trying to explain.
@@ -315,6 +328,9 @@ export function checkTransition(from: ProjectStage, to: ProjectStage): Transitio
     };
   }
   if (from === 'COMPLETED') {
+    // Taking up maintenance after completion is a new arrangement, not a
+    // step back, so it needs no reason despite the lower track position.
+    if (to === 'UNDER_MAINTENANCE') return { allowed: true, requiresReason: false };
     return {
       allowed: false,
       requiresReason: false,
@@ -335,6 +351,7 @@ export function checkTransition(from: ProjectStage, to: ProjectStage): Transitio
     };
   }
   if (to === 'UNDER_MAINTENANCE' && from !== 'DEPLOYED_LIVE') {
+    // (`COMPLETED` was handled above.)
     return {
       allowed: false,
       requiresReason: false,
