@@ -48,6 +48,11 @@ describe('merchant milestones', () => {
     expect(progress.steps.every((step) => step.state === 'done')).toBe(true);
   });
 
+  it('marks everything done while the store is under maintenance', () => {
+    const progress = merchantMilestones('UNDER_MAINTENANCE', ['DEPLOYED_LIVE', 'COMPLETED']);
+    expect(progress.steps.every((step) => step.state === 'done')).toBe(true);
+  });
+
   it('dates each milestone by the first move into it', () => {
     const at = (day: number) => new Date(Date.UTC(2026, 9, day));
     const reached = milestoneReachedAt([

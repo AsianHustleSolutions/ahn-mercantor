@@ -9,6 +9,7 @@ import {
   detectOpenBreaches,
   formatMoney,
   renderNotificationEmail,
+  SLA_EXEMPT_STAGES,
   STAGES,
   type AgingThresholds,
   type Team,
@@ -112,7 +113,7 @@ async function recomputeHealth(): Promise<void> {
   const now = clock.now();
 
   const projects = await db.project.findMany({
-    where: { deletedAt: null, stage: { not: 'COMPLETED' } },
+    where: { deletedAt: null, stage: { notIn: [...SLA_EXEMPT_STAGES] } },
     select: HEALTH_SELECT,
   });
 
